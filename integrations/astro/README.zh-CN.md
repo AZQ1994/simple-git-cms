@@ -97,9 +97,11 @@ html { scroll-behavior: smooth; }
 .prose .toc ol { margin: 0; padding-left: 1.2em; }
 .prose .toc ol ol { margin-top: 2px; }
 .prose .toc a { text-decoration: none; }
+```
+
 ## 多语言文章
 
-config.json 里写了 `languages` 时，一篇文章的各语言是并排的文件：`202608101200.md`（第一个语言）和 `202608101200.zh.md`，见[主 README](../../README.zh-CN.md#多语言文章)。网站需要的都在 `simple-git-cms/languages` 里：
+config.json 里写了 `languages` 时，一篇文章的各语言是并排的文件：`202608101200.md`（第一个语言）和 `202608101200.zh.md`，见[多语言文章](../../docs/languages.zh-CN.md)。网站需要的都在 `simple-git-cms/languages` 里：
 
 ```js
 // src/content.config.ts —— 保持文件名原样：Astro 默认的 id 会把 202608101200.zh 变成 202608101200zh

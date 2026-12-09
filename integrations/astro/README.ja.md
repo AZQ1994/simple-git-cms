@@ -101,9 +101,11 @@ html { scroll-behavior: smooth; }
 .prose .toc ol { margin: 0; padding-left: 1.2em; }
 .prose .toc ol ol { margin-top: 2px; }
 .prose .toc a { text-decoration: none; }
+```
+
 ## 多言語の記事
 
-config.json に `languages` を書くと、記事の各言語は並んだファイルになります：`202608101200.md`（最初の言語）と `202608101200.zh.md`。[メインの README](../../README.ja.md#多言語の記事) を参照してください。サイトに必要なものは `simple-git-cms/languages` にあります：
+config.json に `languages` を書くと、記事の各言語は並んだファイルになります：`202608101200.md`（最初の言語）と `202608101200.zh.md`。[多言語の記事](../../docs/languages.ja.md) を参照してください。サイトに必要なものは `simple-git-cms/languages` にあります：
 
 ```js
 // src/content.config.ts —— ファイル名をそのまま使う。Astro の既定の id では 202608101200.zh が 202608101200zh になります

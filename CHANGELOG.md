@@ -15,13 +15,13 @@ and [Versions](CONTRIBUTING.md#versions) says what that covers.
   its `min` and `max`, though a draft can be saved either way; `list` ones show in the sidebar and
   are found by the search. A field nobody changed is never rewritten, so a value the input can't
   show stays in the file as it was, and the form says what it is. See
-  [Fields of your own](README.md#fields-of-your-own).
+  [Fields of your own](docs/fields.md).
 - **An input of your own** (`"type": "plugin"`). When none of the types fits, a field's input can be
   a script on the site: it draws into the form, reads the other fields as they stand, hears when
   they change, and hands back a value — a list, a group — that is saved into the frontmatter as it
   is. A value it hands back while it mounts doesn't make the article unsaved. It runs as the
   person signed in, so it should be the site's own, reviewed code. See
-  [An input of your own](README.md#an-input-of-your-own).
+  [An input of your own](docs/fields.md#an-input-of-your-own).
 - **Deployment progress for sites built by a host's GitHub App.** After a save, the editor now also
   follows the check run that Cloudflare Pages, Vercel or Netlify posts on the commit, when no GitHub
   Actions workflow builds the site. Before, the indicator spun until it gave up. The GitHub App
@@ -76,7 +76,7 @@ and [Versions](CONTRIBUTING.md#versions) says what that covers.
 ## 1.0.0 — 2026-10-27
 
 More than one kind of article: news, notices, events, each in its own directory, in one editor.
-This changes config.json; see [Upgrading from 0.x](README.md#2-write-configjson).
+This changes config.json; see [Upgrading from 0.x](docs/configuration.md#upgrading-from-0x).
 
 - **`collections` in config.json.** A list of the site's kinds of article, each with its own `dir`,
   `url`, `label`, `imageField` and `preview` page, and a `name` for the address bar (by default the
@@ -137,7 +137,7 @@ and a sidebar that can be made wider.
   button follows the run to the end. The typical use: the editor lives on a test site built from
   `main`, and a button publishes `main` to the live site, which is built without the editor. The
   GitHub App needs **Actions: Read and write** for them; without `actions`, nothing changes and
-  Read-only is still enough. See [Action buttons](README.md#action-buttons).
+  Read-only is still enough. See [Action buttons](docs/configuration.md#action-buttons).
 - **Resizable sidebar.** Drag the sidebar's right edge to make the article list wider or narrower
   (or focus it and use the arrow keys); the width is kept in the browser, and a double-click puts
   it back. Phones keep the drawer as it was.

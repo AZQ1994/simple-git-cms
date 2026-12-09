@@ -101,11 +101,13 @@ html { scroll-behavior: smooth; }
 .prose .toc ol { margin: 0; padding-left: 1.2em; }
 .prose .toc ol ol { margin-top: 2px; }
 .prose .toc a { text-decoration: none; }
+```
+
 ## Articles in more than one language
 
 With `languages` in config.json, an article's languages are files side by side —
 `202608101200.md` (the first language) and `202608101200.zh.md` — see
-[the main README](../../README.md#articles-in-more-than-one-language). Three things from
+[Articles in more than one language](../../docs/languages.md). Three things from
 `simple-git-cms/languages` cover what a site needs:
 
 ```js

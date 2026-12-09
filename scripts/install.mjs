@@ -9,7 +9,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const UPGRADING = 'https://github.com/AZQ1994/simple-git-cms#2-write-configjson';
+const UPGRADING = 'https://github.com/AZQ1994/simple-git-cms/blob/main/docs/configuration.md#upgrading-from-0x';
 
 /**
  * What a config.json from before 1.0 still has to change, one line each; none for a current one.

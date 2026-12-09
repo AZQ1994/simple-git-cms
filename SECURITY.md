@@ -20,7 +20,7 @@ the ones that could reach it, or make a commit nobody asked for:
 
 - a way to run script in the editor's page — through an article, a pasted snippet, `config.json`,
   a block definition, or the preview — under the policy in
-  [Locking the editor down](README.md#locking-the-editor-down);
+  [Locking the editor down](docs/security.md);
 - the sign-in relay in [`auth/`](auth/) handing a token or a code to anyone but the editor that
   asked for it, or being usable as an open redirect;
 - `integrations/preview-client.js` accepting messages from an origin it should not;
