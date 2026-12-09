@@ -9,17 +9,16 @@ on:
 
 permissions:
   contents: read
-  id-token: write # what npm checks instead of a token
 
 jobs:
-  publish:
+  test:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
         with:
-          node-version: '26' # trusted publishing needs npm 11.5.1 or later, which Node 26 ships with
-          registry-url: https://registry.npmjs.org
+          node-version: '26'
+          cache: npm
 
       - name: The tag is the version in package.json
         run: |
@@ -34,6 +33,25 @@ jobs:
         env:
           CHROME_PATH: /usr/bin/google-chrome
 
+  publish:
+    needs: test
+    runs-on: ubuntu-latest
+    # Waits for the maintainer to approve it, once the tests have passed. npm can also be told to
+    # trust only this environment, so a changed workflow can't publish without that approval either
+    environment: npm
+    permissions:
+      contents: write # for the GitHub release
+      id-token: write # what npm checks instead of a token
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '26' # trusted publishing needs npm 11.5.1 or later, which Node 26 ships with
+          registry-url: https://registry.npmjs.org
+
+      - run: npm ci
+      - run: npm run build
+
       # A version already on npm — the first one was published by hand, and a re-run is a no-op
       - name: Publish
         run: |
@@ -43,3 +61,16 @@ jobs:
           else
             npm publish
           fi
+
+      # The notes are that version's section of the changelog, its links made to point at the files
+      # as they were in this release
+      - name: GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            echo "$GITHUB_REF_NAME already has a release"
+            exit 0
+          fi
+          node scripts/release-notes.mjs "$GITHUB_REF_NAME" > notes.md
+          gh release create "$GITHUB_REF_NAME" --title "$GITHUB_REF_NAME" --notes-file notes.md --verify-tag
