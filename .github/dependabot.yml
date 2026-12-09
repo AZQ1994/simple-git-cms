@@ -1,0 +1,13 @@
+# The workflows' actions, once a month, in one pull request. npm packages are not here: a changed
+# dependency means regenerating THIRD-PARTY-NOTICES.md (npm run licenses), which Dependabot can't
+# do, so those are upgraded by hand. Security updates for them still come, from the repository's
+# Dependabot security updates setting, and need that file regenerated before they pass CI.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      actions:
+        patterns: ['*']
