@@ -6,7 +6,11 @@ behind it are in the repository history.
 Versions follow semantic versioning: a site only has to change something for a new major version,
 and [Versions](CONTRIBUTING.md#versions) says what that covers.
 
-## Unreleased
+## 1.1.0 — 2026-12-10
+
+Articles in more than one language, fields and inputs of your own, and a table of contents for long
+articles. Saving now leaves the parts of a file nobody touched as they were. Nothing in config.json
+has to change to upgrade.
 
 - **Fields of your own** (`collections[].fields` in config.json). A collection can add frontmatter
   fields — text, a number, a choice from a list, a checkbox or a date — and the article form gets an
@@ -40,8 +44,8 @@ and [Versions](CONTRIBUTING.md#versions) says what that covers.
   articles, and find every language of one article for a language switcher and hreflang.
 - **In the editor an article is one row**, whichever languages it has, tagged with each — faded
   where a translation is missing. Above the title, a click opens another language, or starts a
-  translation with the date and cover already filled in. "View on site" is for the first language
-  only, for now; `npm run dev` accepts ids with a language suffix.
+  translation with the date and cover already filled in. `npm run dev` accepts ids with a language
+  suffix.
 - **A translation knows when it is out of date.** One started in the editor keeps what it was
   translated from (`translatedFrom` in its frontmatter: the source's git hash, and a hash of its
   words). When the source's words change its tag turns red — publishing it or a new date doesn't
@@ -72,6 +76,9 @@ and [Versions](CONTRIBUTING.md#versions) says what that covers.
   as it did in the file is saved exactly as the file had it, and only what was edited, added or
   moved is written the editor's way. Tables are still tidied up so their columns line up, as
   before.
+- **The documentation is in [`docs/`](docs/)**, in English, Chinese and Japanese.
+  The README is now how to get started and where to read more; config.json, fields, blocks,
+  languages, the preview page and the Content-Security-Policy each have a page of their own.
 
 ## 1.0.0 — 2026-10-27
 
