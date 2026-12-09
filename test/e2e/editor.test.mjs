@@ -11,7 +11,7 @@ import { fileURLToPath } from 'node:url';
 import { findChrome, launchChrome, openPage, sleep } from './cdp.mjs';
 import { BLOCK, CONTENT_DIR, EMBED, EVENT, EVENTS_DIR, HTML_TABLE, MEDIA_DIR, NOTICES_DIR, TABLE, VIDEO, startFakeGitHub } from './fake-github.mjs';
 import { startEditor } from './serve.mjs';
-import { policyFromReadme } from './policy.mjs';
+import { policyFromDocs } from './policy.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const dist = join(root, 'dist');
@@ -29,7 +29,7 @@ before(async () => {
   gh = await startFakeGitHub();
   // The editor is served exactly as the README says to serve it, with the fake GitHub standing in
   // for api.github.com. If the policy and the editor ever stop agreeing, these tests say so.
-  policy = policyFromReadme().replace('https://api.github.com', gh.origin);
+  policy = policyFromDocs().replace('https://api.github.com', gh.origin);
   site = await startEditor({
     root: dist,
     // The site's own preview page, with the client it imports taken straight from integrations/
