@@ -9,6 +9,7 @@ import Paragraph from '@tiptap/extension-paragraph';
 import HorizontalRule from '@tiptap/extension-horizontal-rule';
 import { BulletList, ListItem, OrderedList, getListMarker } from '@tiptap/extension-list';
 import { Markdown, MarkdownManager } from '@tiptap/markdown';
+import { Marked } from 'marked';
 import { Table, TableCell, TableHeader, TableRow } from '@tiptap/extension-table';
 import { blockFields, blockNamed, claimFor, fillBlock, fillTemplate, matchBlock, wholeElement } from './blocks.js';
 import { needsHtml, parseHtmlTable, writeHtmlTable } from './html-table.js';
@@ -568,4 +569,74 @@ export function cleanMarkdown(md) {
     literal.lastIndex = from;
   }
   return (out + unescape(md.slice(from))).replace(/^(?:\s*&nbsp;\s*\n)+/, '').replace(/(?:\n\s*&nbsp;\s*)+\s*$/, '\n');
+}
+
+const reader = new Marked(); // its own, so that nothing the editor sets up on marked changes it
+
+/** A file's blocks as marked reads them: what each says in the file, and what it comes out as on a
+ * page. The page is worked out from the block alone, so a block that only means something next to
+ * another one (a link whose address is defined further down) doesn't count as unchanged. */
+const blocksOf = (md) =>
+  reader.lexer(md).map((tok) => ({
+    type: tok.type,
+    raw: tok.raw,
+    html: tok.type === 'space' || tok.type === 'def' ? null : reader.parse(tok.raw),
+  }));
+
+/** What to save: what the editor wrote, except that a block which comes out the same as one in
+ * the file as it was is written as it was. Opening a file puts every block into the editor's own
+ * shapes, and writing them out again spells them its own way — a `[gallery]` a site expands
+ * itself comes back as `\[gallery\]`, an `&amp;` as `&`. Those mean the same on the page but are
+ * not what was in the file, and a save would rewrite blocks nobody touched. So the blocks of both
+ * are matched in order by what they come out as, and the ones matched keep the file's spelling;
+ * what was edited, added or moved is written the editor's way. A table is the one exception: it is
+ * always written tidied up, as it has been, so that its columns line up in the file. */
+export function keepAsWritten(original, written) {
+  if (!original) return written;
+  const before = blocksOf(original).filter((b) => b.html !== null);
+  const after = blocksOf(written);
+  const blocks = after.filter((b) => b.html !== null);
+  const same = (a, b) => a.html === b.html && a.type === b.type;
+  // The longest run of blocks the two have in common, in order
+  const n = before.length;
+  const m = blocks.length;
+  const w = m + 1;
+  const common = new Uint32Array((n + 1) * w);
+  for (let i = n - 1; i >= 0; i--)
+    for (let j = m - 1; j >= 0; j--)
+      common[i * w + j] = same(before[i], blocks[j])
+        ? common[(i + 1) * w + j + 1] + 1
+        : Math.max(common[(i + 1) * w + j], common[i * w + j + 1]);
+  const kept = new Map();
+  for (let i = 0, j = 0; i < n && j < m; ) {
+    if (same(before[i], blocks[j])) kept.set(blocks[j++], before[i++]);
+    else if (common[(i + 1) * w + j] >= common[i * w + j + 1]) i++;
+    else j++;
+  }
+  // The blank lines after a block are the editor's: the file's last block may have had none
+  const asWas = (b) => {
+    const was = kept.get(b);
+    return was && b.type !== 'table' ? was.raw.replace(/\n*$/, '') + /\n*$/.exec(b.raw)[0] : null;
+  };
+  // A block was matched by what it comes out as on its own, but it is written back next to the
+  // editor's blocks, not the file's, and there it can mean something else: an indented code block
+  // after a list the editor wrote becomes part of that list. So what is kept is checked against
+  // what the editor wrote: all of it at once, and where that differs, each half on its own, down
+  // to the blocks that change the page, which are written the editor's way. One such block costs a
+  // few dozen renders of the whole, not one per block.
+  const page = reader.parse(written);
+  const raw = (from, to) => after.slice(from, to).map((b) => b.raw).join('');
+  let done = '';
+  const keep = (from, to) => {
+    const was = after.slice(from, to).map((b) => asWas(b) ?? b.raw).join('');
+    if (was === raw(from, to) || reader.parse(done + was + raw(to)) === page) done += was;
+    else if (to - from === 1) done += after[from].raw;
+    else {
+      const mid = (from + to) >> 1;
+      keep(from, mid);
+      keep(mid, to);
+    }
+  };
+  keep(0, after.length);
+  return done;
 }

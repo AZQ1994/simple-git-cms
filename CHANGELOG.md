@@ -62,6 +62,13 @@ behind it are in the repository history.
 - **The foot of the sidebar no longer runs off a phone's screen.** With a long "Sign out" (ログアウト
   in Japanese) and the phone's own wider language menu, the row was wider than the sidebar; it now
   goes onto a second line when it doesn't fit.
+- **Saving no longer rewrites the parts of a file nobody touched.** The editor writes Markdown its own
+  way, so opening a file and saving it used to change blocks that were never edited: a shortcode a
+  site expands itself, such as `[gallery ids="1,2"]`, came back as `\[gallery ids="1,2"\]`, an
+  `&amp;` became `&`, `*` lists became `-` lists. Now each block that comes out the same on the page
+  as it did in the file is saved exactly as the file had it, and only what was edited, added or
+  moved is written the editor's way. Tables are still tidied up so their columns line up, as
+  before.
 
 ## 1.0.0 — 2026-10-27
 

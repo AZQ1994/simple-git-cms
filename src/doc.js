@@ -5,6 +5,7 @@ import { addPending, COLLECTION, CONFIG, displaySrc, emit, fmtDateInput, fmtDate
 import { dropDraft, getDraft, putDraft } from './recover.js';
 import { rememberBody } from './articles.js';
 import { editor, setBody, toMarkdown } from './editor.js';
+import { keepAsWritten } from './schema.js';
 import { compressImage, newImagePath, openCropper } from './images.js';
 import { htmlProblems } from './html-scan.js';
 import { languageName, renderList, setSidebar } from './list.js';
@@ -488,7 +489,8 @@ export function collect() {
     tags: [...tags],
     // When only the date changed, store midday UTC so every zone within ±11 hours shows that day
     date: keepTime ? state.current.date : new Date(`${date}T12:00:00Z`).toISOString(),
-    body: toMarkdown(),
+    // Blocks nobody changed are written as the file had them, not as the editor would spell them
+    body: keepAsWritten(state.current.body, toMarkdown()),
   };
 }
 

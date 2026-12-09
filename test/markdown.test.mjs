@@ -4,13 +4,15 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { MarkdownManager } from '@tiptap/markdown';
-import { cleanMarkdown, schemaExtensions } from '../src/schema.js';
+import { cleanMarkdown, keepAsWritten, schemaExtensions } from '../src/schema.js';
 import { newFilePath } from '../src/images.js';
 import { setBlocks } from '../src/blocks.js';
 
 const md = new MarkdownManager({ extensions: schemaExtensions });
 /** A file through the editor and back out again. */
 const roundTrip = (text) => cleanMarkdown(md.serialize(md.parse(text)));
+/** A file opened, changed by `edit` the way the editor would write it, and saved. */
+const save = (file, edit = (written) => written) => keepAsWritten(file, edit(roundTrip(file)));
 
 const table = `| Name | Price |  Note   |
 | :--- | ----: | :-----: |
@@ -284,4 +286,56 @@ test('an HTML table the editor could not write back stays raw HTML', () => {
     const body = '<table class="wide"><tr><td>a</td></tr></table>';
     assert.equal(roundTrip(body), body);
   });
+});
+
+test('a shortcode the site expands itself is saved as it was written', () => {
+  const body = 'Before.\n\n[gallery ids="1,2"]\n\nAfter.';
+  assert.equal(save(body), body);
+});
+
+test('an &amp; and other spellings the editor would change are saved as they were written', () => {
+  const body = 'Tom &amp; Jerry, *one* and __two__.\n\n* a\n* b';
+  assert.equal(save(body), body);
+});
+
+test('an edited paragraph is written out, and the ones around it are left as they were', () => {
+  const body = 'First.\n\n[gallery ids="1"]\n\nA &amp; B.';
+  const saved = save(body, (written) => written.replace('First.', 'First, changed.'));
+  assert.equal(saved, 'First, changed.\n\n[gallery ids="1"]\n\nA &amp; B.');
+});
+
+test('a paragraph added between two others leaves both as they were', () => {
+  const body = 'A &amp; B.\n\n[gallery ids="1"]';
+  const saved = save(body, (written) => written.replace('A & B.', 'A & B.\n\nNew.'));
+  assert.equal(saved, 'A &amp; B.\n\nNew.\n\n[gallery ids="1"]');
+});
+
+test('a hand-written table is still tidied up when saved, and then left alone', () => {
+  const ragged = 'Before.\n\n|Name|Price|\n|:-|-:|\n|Tea|300|';
+  const tidy = save(ragged);
+  assert.equal(tidy, 'Before.\n\n| Name | Price |\n| :--- | ----: |\n| Tea  |   300 |');
+  assert.equal(save(tidy), tidy, 'saving a second time must change nothing');
+});
+
+test('a link whose address is defined further down is written out whole, not left broken', () => {
+  const body = 'See [the site][home].\n\n[home]: https://example.com\n\nEnd.';
+  assert.equal(save(body), 'See [the site](https://example.com).\n\nEnd.');
+});
+
+test(`a new article is written the editor's way, there being no file to keep to`, () => {
+  assert.equal(keepAsWritten('', 'Tom & Jerry.'), 'Tom & Jerry.');
+  assert.equal(keepAsWritten(undefined, 'Tom & Jerry.'), 'Tom & Jerry.');
+});
+
+test('a block kept as it was does not change what it means next to what the editor wrote', () => {
+  // Kept as indented code right after the list, it would become a paragraph inside the list
+  const body = 'Tom &amp; Jerry.\n\n- x\n\nPara\n\n    code here';
+  const saved = save(body, (written) => written.replace('Para\n\n', ''));
+  assert.equal(saved, 'Tom &amp; Jerry.\n\n- x\n\n```\ncode here\n```');
+});
+
+test('blocks that would change meaning are found wherever they are, and the rest are kept', () => {
+  const body = 'A &amp; B.\n\n- x\n\nPara\n\n    one\n\nC &amp; D.\n\n- y\n\nPara\n\n    two\n\nE &amp; F.';
+  const saved = save(body, (written) => written.replaceAll('Para\n\n', ''));
+  assert.equal(saved, 'A &amp; B.\n\n- x\n\n```\none\n```\n\nC &amp; D.\n\n- y\n\n```\ntwo\n```\n\nE &amp; F.');
 });
