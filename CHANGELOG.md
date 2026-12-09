@@ -3,6 +3,9 @@
 Dates are the release date. Each entry is what changed for someone using the editor; the commits
 behind it are in the repository history.
 
+Versions follow semantic versioning: a site only has to change something for a new major version,
+and [Versions](CONTRIBUTING.md#versions) says what that covers.
+
 ## Unreleased
 
 - **Fields of your own** (`collections[].fields` in config.json). A collection can add frontmatter
